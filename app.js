@@ -61,7 +61,7 @@ $('thumbs').addEventListener('click',e=>{
 });
 
 function resetForm(){
-  editIdx=null;fotos=[];['sector','desc','acc','pto'].forEach(k=>$(k).value='');$('tipo').value='NC';Aud.pintarForm();
+  editIdx=null;fotos=[];Aud.rapido=false;['sector','desc','acc','pto'].forEach(k=>$(k).value='');$('tipo').value='NC';Aud.pintarForm();
   $('ftitle').textContent='Nuevo desvío';$('guardar').textContent='Agregar desvío';$('cancelar').hidden=true;drawThumbs();
 }
 $('guardar').onclick=()=>{
@@ -74,7 +74,10 @@ $('guardar').onclick=()=>{
   if(!$('ptoBox').hidden)it.tipo=$('tipo').value;else if(viejo.tipo)it.tipo=viejo.tipo;
   if(!it.sector&&!it.desc&&!it.fotos.length){msg('Cargá al menos el sector, una foto o una descripción.');return}
   if(editIdx===null)items.push(it);else items[editIdx]=it;
-  Aud.alGuardarDesvio(it);persist();resetForm();render();msg('Desvío guardado.');
+  Aud.alGuardarDesvio(it);persist();
+  const rapido=Aud.rapido;Aud.rapido=false;
+  resetForm();render();msg('Desvío guardado.');
+  if(rapido)Aud.volverALaLista();
 };
 $('cancelar').onclick=resetForm;
 
@@ -89,7 +92,7 @@ function render(){
 }
 $('lista').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
-  if(a==='e'){const it=items[i];editIdx=i;fotos=it.fotos.slice();$('sector').value=it.sector;$('desc').value=it.desc;$('acc').value=it.acc;
+  if(a==='e'){const it=items[i];editIdx=i;fotos=it.fotos.slice();Aud.rapido=false;$('sector').value=it.sector;$('desc').value=it.desc;$('acc').value=it.acc;
     // Si el desvío tenía punto y el modo auditoría está apagado, se muestra igual para no perderlo
     Aud.pintarForm(!!(it.pto||it.tipo));$('pto').value=it.pto?it.pto.n:'';$('tipo').value=it.tipo||'NC';Aud.pintarGuia();
     $('ftitle').textContent='Editando desvío N.° '+(i+1);$('guardar').textContent='Guardar cambios';$('cancelar').hidden=false;drawThumbs();scrollTo({top:0,behavior:'smooth'});return}

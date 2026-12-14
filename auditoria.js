@@ -12,12 +12,34 @@ const Aud={
   datos:null,
   puntos:{},     // n -> punto, para buscar rápido
   sector:'',     // sector abierto en la lista de verificación
+  rapido:false,  // true si el desvío en curso viene de tocar NC en la lista (ver cargarRapido)
 
   vacio(){return {hora:'',auditados:'',conclusion:'',matriz:{},
     traza:{usar:false,producto:'',lote:'',atras:'',adelante:'',tiempo:'',resultado:'',obs:''}}},
   activo(){return !!cfg.auditoria},
   guardar(){try{localStorage.setItem(AKEY,JSON.stringify(this.datos))}catch(e){msg('No hay espacio para guardar la auditoría en el celular.')}},
   reiniciar(){this.datos=this.vacio();this.sector='';this.guardar();this.pintarTodo()},
+
+  // Carga rápida de hallazgo: tocar NC en un punto de la lista prellena el formulario de
+  // "Nuevo desvío" (sector, tipo y punto) y lleva ahí, para escribir la descripción al toque
+  // sin tener que elegir todo de nuevo. Si hay un borrador de OTRO sector/punto sin guardar, pide
+  // confirmar antes de pisarlo.
+  cargarRapido(sector,n){
+    const mismo=editIdx===null&&$('sector').value===sector&&$('pto').value===n;
+    if(mismo){this.rapido=true;return}   // ya está en ese punto: nada que pisar, no tocar el borrador
+    const hayBorrador=$('desc').value.trim()||$('acc').value.trim()||fotos.length;
+    if(hayBorrador&&!confirm('Hay una descripción sin guardar. ¿Descartarla y cargar el punto '+n+'?'))return;
+    resetForm();
+    $('sector').value=sector;$('tipo').value='NC';$('pto').value=n;this.pintarGuia();
+    this.rapido=true;
+    $('ftitle').closest('section').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>$('desc').focus(),300);
+  },
+  // Al guardar un desvío que vino de cargarRapido(), vuelve a la lista de verificación para
+  // seguir marcando (ver $('guardar').onclick en app.js).
+  volverALaLista(){
+    $('matriz').closest('section').scrollIntoView({behavior:'smooth',block:'start'});
+  },
 
   // Puntos que se marcan por sector (el ejercicio de trazabilidad no: es uno por auditoría)
   puntosMatriz(){return CHECKLIST.flatMap(g=>g.items.filter(it=>!it.ej))},
@@ -76,9 +98,10 @@ const Aud={
     $('matriz').addEventListener('click',e=>{
       const b=e.target.closest('button');if(!b)return;const s=this.sector;
       if(b.dataset.quitar!==undefined){if(confirm(`¿Quitar el sector ${s} de esta auditoría?`)){delete this.datos.matriz[s];this.sector='';$('secAud').value='';this.guardar();this.pintarMatriz();this.pintarChips()}return}
-      const est=this.hoja(s).est,n=b.dataset.n,v=b.dataset.e;
+      const est=this.hoja(s).est,n=b.dataset.n,v=b.dataset.e,nueva=est[n]!==v;
       if(est[n]===v)delete est[n];else est[n]=v;   // tocar la marca elegida la borra
       this.guardar();this.pintarMatriz();this.pintarChips();
+      if(nueva&&v==='NC')this.cargarRapido(s,n);
     });
     $('matriz').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;this.hoja(this.sector)[f]=e.target.value;this.guardar();this.pintarChips()});
     // Trazabilidad
