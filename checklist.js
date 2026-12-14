@@ -4,9 +4,9 @@
 // a tu planta (n = número, p = punto a verificar, c = criterio, r = requisito ISO,
 // f = frases típicas de hallazgo, a = acciones correctivas típicas; las dos son botones en
 // el formulario: terminan abiertas para completar con el dato concreto).
-// Solo puntos de auditoría (si el sistema funciona). Los controles del lote que se está
-// envasando (QR, lote/vencimiento impreso, ID de pallet, despeje de la línea) van en
-// controlLinea. Se mantienen los números del Excel REG-XX, por eso faltan el 7, 8 y 17 a 21.
+// Solo puntos de auditoría (si el sistema funciona). Los controles de QR/lote (código
+// impreso, ID de pallet) son del lote que se está envasando y van en controlLinea, no acá.
+// Se mantienen los números del Excel REG-XX, por eso faltan el 17 a 21.
 // El 38 (ejercicio de trazabilidad) no está en el Excel: se agregó como opcional.
 const CHECKLIST = [
   {cat:'Orden y limpieza', items:[
@@ -29,7 +29,13 @@ const CHECKLIST = [
     {n:6, p:'Derrames correctamente gestionados', c:'Contenidos, limpiados e informados', r:'8.5.4 / 8.7',
       f:['Derrame sin contener ni limpiar en ', 'Derrame no informado al supervisor en '],
       a:['Limpiar el derrame según el procedimiento', 'Recordar al personal cómo informar un derrame']}]},
-  {cat:'Despeje de línea', items:[
+  {cat:'Despeje de línea / contaminación cruzada', items:[
+    {n:7, p:'Línea libre de restos de producciones anteriores', c:'Sin restos ni productos incompatibles de producciones anteriores', r:'8.5.1 Control de la producción',
+      f:['Se observan restos de la producción anterior en la línea de ', 'Se observa producto incompatible de una producción anterior en '],
+      a:['Limpiar la línea y retirar los restos de la producción anterior', 'Reforzar el despeje de línea antes de iniciar la producción']},
+    {n:8, p:'Sin packaging de productos anteriores en la línea', c:'No debe haber envases, tapas ni etiquetas de otros productos en la línea', r:'8.5.1 / 8.5.2',
+      f:['Se observan envases de otro producto en la línea de ', 'Se observan etiquetas de otro producto en la línea de '],
+      a:['Retirar el packaging de otros productos de la línea', 'Verificar el despeje de packaging antes de iniciar la producción']},
     {n:9, p:'Despeje de línea verificado y registrado', c:'Al cambiar de producto, la verificación de despeje queda registrada y firmada', r:'8.5.1 / 7.5.3',
       f:['No se encontró el registro de despeje de línea del último cambio de producto en ', 'Registro de despeje de línea sin firma en '],
       a:['Completar y firmar el registro de despeje en cada cambio de producto', 'Capacitar al personal en el registro de despeje de línea']}]},
