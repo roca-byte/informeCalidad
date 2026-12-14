@@ -128,6 +128,9 @@ cumple), **N/A** (no aplica) o **NV** (no verificado). Tocá de nuevo una marca 
   volver a él.
 - Al final del sector: producto o lote en línea, a quién se notifica si hay NC y el motivo de
   cada N/A y NV.
+- **Carga rápida**: al marcar **NC** en un punto, se abre al toque el formulario de "Nuevo
+  desvío" ya con sector, tipo y punto cargados, listo para escribir la descripción. Al guardar
+  el hallazgo volvés directo a la lista para seguir marcando.
 
 <img src="img/09-lista-verificacion.png" alt="Lista de verificación del sector Envasado" width="300">
 
