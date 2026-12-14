@@ -124,7 +124,7 @@ Escribí o elegí el **sector a verificar** y marcá cada punto: **C** (cumple),
 cumple), **N/A** (no aplica) o **NV** (no verificado). Tocá de nuevo una marca para borrarla.
 
 - Arriba de la lista ves el conteo del sector y el **% de cumplimiento = C / (C + NC)**.
-- Cada sector auditado queda como un botón con su avance (por ejemplo `Envasado 30/30`) para
+- Cada sector auditado queda como un botón con su avance (por ejemplo `Envasado 32/32`) para
   volver a él.
 - Al final del sector: producto o lote en línea, a quién se notifica si hay NC y el motivo de
   cada N/A y NV.
