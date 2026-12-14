@@ -74,7 +74,10 @@ $('guardar').onclick=()=>{
   if(!$('ptoBox').hidden)it.tipo=$('tipo').value;else if(viejo.tipo)it.tipo=viejo.tipo;
   if(!it.sector&&!it.desc&&!it.fotos.length){msg('Cargá al menos el sector, una foto o una descripción.');return}
   if(editIdx===null)items.push(it);else items[editIdx]=it;
-  Aud.alGuardarDesvio(it);persist();resetForm();render();msg('Desvío guardado.');
+  Aud.alGuardarDesvio(it);persist();
+  const rapido=Aud.rapido;Aud.rapido=false;
+  resetForm();render();msg('Desvío guardado.');
+  if(rapido)Aud.volverALaLista();
 };
 $('cancelar').onclick=resetForm;
 

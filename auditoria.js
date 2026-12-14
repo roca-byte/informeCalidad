@@ -35,6 +35,11 @@ const Aud={
     $('ftitle').closest('section').scrollIntoView({behavior:'smooth',block:'start'});
     setTimeout(()=>$('desc').focus(),300);
   },
+  // Al guardar un desvío que vino de cargarRapido(), vuelve a la lista de verificación para
+  // seguir marcando (ver $('guardar').onclick en app.js).
+  volverALaLista(){
+    $('matriz').closest('section').scrollIntoView({behavior:'smooth',block:'start'});
+  },
 
   // Puntos que se marcan por sector (el ejercicio de trazabilidad no: es uno por auditoría)
   puntosMatriz(){return CHECKLIST.flatMap(g=>g.items.filter(it=>!it.ej))},
