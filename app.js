@@ -41,7 +41,7 @@ pintarCfg();
 Aud.init();   // auditoria.js: lista de verificación, trazabilidad y conclusión (modo opcional)
 Frases.init();   // frases.js: botones de frases típicas y propias para redactar rápido
 
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){msg('No hay espacio para guardar el borrador en el celular. Generá el PDF antes de seguir.')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){msg('No hay espacio para guardar el borrador en el celular. Generá el PDF antes de seguir.');return false}}
 
 function resize(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({d:c.toDataURL('image/jpeg',.75),w:c.width,h:c.height})};im.src=r.result};r.readAsDataURL(f)})}
 
@@ -86,8 +86,8 @@ function render(){
   const ids=Aud.ids(items);
   $('sectores').innerHTML=[...new Set([...Aud.sectoresConfig(),...Aud.sectoresAuditados(),...items.map(i=>i.sector)].filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
   $('lista').innerHTML=items.map((it,i)=>`<div class="card it"><h3>${it.tipo?`${ids[i]} · ${TIPOS[it.tipo]}`:`Desvío N.° ${i+1}`} - ${esc(it.sector||'Sin sector')}</h3>
-  <div class="thumbs">${it.fotos.map(f=>`<div class="th"><img src="${f.d}" alt=""></div>`).join('')}</div>
-  ${it.pto?`<p><b>Punto N° ${it.pto.n}: ${esc(it.pto.p)}</b> · ISO ${esc(it.pto.r)}</p>`:''}<p>${esc(it.desc)}</p><p><b>Acción:</b> ${esc(it.acc)}</p>
+  <div class="thumbs">${it.fotos.map(f=>`<div class="th"><img src="${esc(f.d)}" alt=""></div>`).join('')}</div>
+  ${it.pto?`<p><b>Punto N° ${esc(it.pto.n)}: ${esc(it.pto.p)}</b> · ISO ${esc(it.pto.r)}</p>`:''}<p>${esc(it.desc)}</p><p><b>Acción:</b> ${esc(it.acc)}</p>
   <div class="row"><button data-a="e" data-i="${i}">Editar</button><button data-a="u" data-i="${i}">↑</button><button data-a="d" data-i="${i}">↓</button><button class="danger" data-a="b" data-i="${i}">Borrar</button></div></div>`).join('');
 }
 $('lista').addEventListener('click',e=>{
@@ -311,6 +311,39 @@ $('pdf').onclick=async()=>{
   try{const a=document.createElement('a');a.href=URL.createObjectURL(doc.output('blob'));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('PDF generado.')}
   catch(e){msg('No se pudo guardar el PDF.')}
 };
+
+/* Exportar/importar datos: backup del dispositivo entero en un .json (ver docs/superpowers/specs). */
+function backupActual(){return {version:1,fecha:$('fecha').value,items,cfg,auditoria:Aud.datos,nombre:$('nombre').value}}
+$('exportar').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(backupActual(),null,2)],{type:'application/json'}));
+  a.download=`informe-backup-${$('fecha').value}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+function backupValido(o){
+  const auditoriaOk=o&&(o.auditoria===null||(o.auditoria&&typeof o.auditoria==='object'&&o.auditoria.matriz&&typeof o.auditoria.matriz==='object'&&o.auditoria.traza&&typeof o.auditoria.traza==='object'));
+  const itemsOk=o&&Array.isArray(o.items)&&o.items.every(it=>it&&typeof it==='object'&&Array.isArray(it.fotos));
+  return !!(o&&typeof o==='object'&&o.version===1&&o.cfg&&typeof o.cfg==='object'&&itemsOk&&auditoriaOk)
+}
+$('importar').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let datos;try{datos=JSON.parse(r.result)}catch(err){msg('Ese archivo no es un backup válido de esta app.');return}
+    if(!backupValido(datos)){msg('Ese archivo no es un backup válido de esta app.');return}
+    if(!confirm(`Esto va a reemplazar todos los desvíos y la configuración de este dispositivo por los del archivo "${f.name}". ¿Continuar?`))return;
+    items=datos.items;const okItems=persist();
+    cfg=datos.cfg;const okCfg=saveCfg();$('empresa').value=cfg.empresa||'';$('depto').value=cfg.depto||'';pintarCfg();
+    try{localStorage.setItem(NKEY,datos.nombre||'')}catch(err){}
+    $('nombre').value=datos.nombre||'';
+    Aud.sector='';Aud.datos=datos.auditoria||Aud.vacio();const okAud=Aud.guardar();Aud.pintarTodo();
+    resetForm();render();
+    if(okItems&&okCfg&&okAud)msg('Datos importados.');
+  };
+  r.readAsText(f);
+});
+
 render();
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16'));

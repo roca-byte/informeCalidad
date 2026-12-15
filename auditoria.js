@@ -17,7 +17,7 @@ const Aud={
   vacio(){return {hora:'',auditados:'',conclusion:'',matriz:{},
     traza:{usar:false,producto:'',lote:'',atras:'',adelante:'',tiempo:'',resultado:'',obs:''}}},
   activo(){return !!cfg.auditoria},
-  guardar(){try{localStorage.setItem(AKEY,JSON.stringify(this.datos))}catch(e){msg('No hay espacio para guardar la auditoría en el celular.')}},
+  guardar(){try{localStorage.setItem(AKEY,JSON.stringify(this.datos));return true}catch(e){msg('No hay espacio para guardar la auditoría en el celular.');return false}},
   reiniciar(){this.datos=this.vacio();this.sector='';this.guardar();this.pintarTodo()},
 
   // Carga rápida de hallazgo: tocar NC en un punto de la lista prellena el formulario de
