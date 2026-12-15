@@ -344,6 +344,23 @@ $('importar').addEventListener('change',e=>{
   r.readAsText(f);
 });
 
+function desvioValido(o){
+  return !!(o&&typeof o==='object'&&o.formato==='desvio-informeCalidad'&&o.version===1
+    &&typeof o.sector==='string'&&typeof o.desc==='string'&&typeof o.acc==='string'
+    &&Array.isArray(o.fotos)&&o.fotos.every(f=>f&&typeof f.d==='string'&&typeof f.w==='number'&&typeof f.h==='number'))
+}
+$('agregarDesvio').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let d;try{d=JSON.parse(r.result)}catch(err){msg('Ese archivo no es un desvío válido.');return}
+    if(!desvioValido(d)){msg('Ese archivo no es un desvío válido.');return}
+    items.push({sector:d.sector,desc:d.desc,acc:d.acc,fotos:d.fotos});
+    persist();render();msg('Desvío agregado.');
+  };
+  r.readAsText(f);
+});
+
 render();
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16'));
