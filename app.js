@@ -311,6 +311,17 @@ $('pdf').onclick=async()=>{
   try{const a=document.createElement('a');a.href=URL.createObjectURL(doc.output('blob'));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('PDF generado.')}
   catch(e){msg('No se pudo guardar el PDF.')}
 };
+
+/* Exportar/importar datos: backup del dispositivo entero en un .json (ver docs/superpowers/specs). */
+function backupActual(){return {version:1,fecha:$('fecha').value,items,cfg,auditoria:Aud.datos,nombre:$('nombre').value}}
+$('exportar').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(backupActual(),null,2)],{type:'application/json'}));
+  a.download=`informe-backup-${$('fecha').value}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+
 render();
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16'));
