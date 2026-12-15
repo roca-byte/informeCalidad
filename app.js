@@ -347,7 +347,8 @@ $('importar').addEventListener('change',e=>{
 function desvioValido(o){
   return !!(o&&typeof o==='object'&&o.formato==='desvio-informeCalidad'&&o.version===1
     &&typeof o.sector==='string'&&typeof o.desc==='string'&&typeof o.acc==='string'
-    &&Array.isArray(o.fotos)&&o.fotos.every(f=>f&&typeof f.d==='string'&&typeof f.w==='number'&&typeof f.h==='number'))
+    &&Array.isArray(o.fotos)&&o.fotos.every(f=>f&&typeof f.d==='string'&&/^data:image\/(jpeg|png);base64,/.test(f.d)
+      &&Number.isFinite(f.w)&&f.w>0&&Number.isFinite(f.h)&&f.h>0))
 }
 $('agregarDesvio').addEventListener('change',e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
