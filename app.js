@@ -321,6 +321,23 @@ $('exportar').onclick=()=>{
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 };
+function backupValido(o){return o&&typeof o==='object'&&o.version===1&&Array.isArray(o.items)&&o.cfg&&typeof o.cfg==='object'}
+$('importar').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let datos;try{datos=JSON.parse(r.result)}catch(err){msg('Ese archivo no es un backup válido de esta app.');return}
+    if(!backupValido(datos)){msg('Ese archivo no es un backup válido de esta app.');return}
+    if(!confirm(`Esto va a reemplazar todos los desvíos y la configuración de este dispositivo por los del archivo "${f.name}". ¿Continuar?`))return;
+    items=datos.items;persist();
+    cfg=datos.cfg;saveCfg();$('empresa').value=cfg.empresa||'';$('depto').value=cfg.depto||'';pintarCfg();
+    try{localStorage.setItem(NKEY,datos.nombre||'')}catch(err){}
+    $('nombre').value=datos.nombre||'';
+    Aud.sector='';Aud.datos=datos.auditoria||Aud.vacio();Aud.guardar();Aud.pintarTodo();
+    resetForm();render();msg('Datos importados.');
+  };
+  r.readAsText(f);
+});
 
 render();
 
