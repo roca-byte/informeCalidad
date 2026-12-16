@@ -27,7 +27,7 @@ const Aud={
   cargarRapido(sector,n){
     const mismo=editIdx===null&&$('sector').value===sector&&$('pto').value===n;
     if(mismo){this.rapido=true;return}   // ya está en ese punto: nada que pisar, no tocar el borrador
-    const hayBorrador=$('desc').value.trim()||$('acc').value.trim()||fotos.length;
+    const hayBorrador=$('desc').value.trim()||$('cor').value.trim()||$('acc').value.trim()||fotos.length;
     if(hayBorrador&&!confirm('Hay una descripción sin guardar. ¿Descartarla y cargar el punto '+n+'?'))return;
     resetForm();
     $('sector').value=sector;$('tipo').value='NC';$('pto').value=n;this.pintarGuia();

@@ -170,7 +170,7 @@ function preparar(placaInicial) {
   await tocar('#cfg summary', 600);
 
   // ── 2 · Un desvío nuevo ──
-  await cartel('2 · Cargá cada desvío en el momento', 'Sector, fotos, descripción y acción correctiva', 800);
+  await cartel('2 · Cargá cada desvío en el momento', 'Sector, fotos, descripción, corrección y acción correctiva', 800);
   await tipear('#sector', Ejemplo.NUEVO.sector);
   await cartel('Sacá las fotos o elegilas de la galería', 'Se achican solas para que el PDF no pese', 600);
   await ver('label.btn:has(#fotos)');
@@ -183,7 +183,9 @@ function preparar(placaInicial) {
   await cartel('Escribí, dictá o usá tus frases guardadas', 'Las frases se agregan al texto: completás el dato', 600);
   await tipear('#desc', 'Bolsas de azúcar sin rótulo en el pallet 4 del depósito de MP.');
   await tocar('#fr-desc button.frase', 1200);
-  await tipear('#acc', 'Rotular las bolsas con producto, lote y fecha');
+  await tocar('input[name=corEst][value=hecha]', 600);
+  await tipear('#cor', 'Rótulo provisorio en las bolsas con producto y lote');
+  await tipear('#acc', 'Rotular las bolsas al recibirlas');
   await tocar('#fr-acc button.frase', 1200);
   await cartel('Agregar desvío', 'Queda guardado aunque se cierre la app', 400);
   await tocar('#guardar', 900);

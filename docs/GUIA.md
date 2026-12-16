@@ -58,9 +58,17 @@ Cargá cada desvío **en el momento**, durante la recorrida:
    Se achican solas para que el PDF no pese. Con **◀ ▶** cambiás el orden y con **✕** quitás una.
 3. **Descripción del desvío**: qué se ve, dónde y qué no se cumple. Para no escribir, tocá el
    micrófono del teclado del celular y dictalo.
-4. **Acción correctiva propuesta**: una o dos acciones, **una por línea** (Enter entre cada
-   una). En el PDF salen como viñetas.
-5. Tocá **Agregar desvío**.
+4. **Corrección**: qué se hizo (o hay que hacer) con lo encontrado: limpiar, separar,
+   identificar, retirar. Marcá **Realizada** si ya se hizo en el momento o **Pendiente** si
+   queda por hacer (tocá de nuevo la marca para borrarla). Una por línea.
+5. **Acción correctiva propuesta**: sobre la **causa**, para que no se repita: capacitar,
+   demarcar, cambiar un control. Una o dos, **una por línea** (Enter entre cada una).
+   En el PDF las dos salen como viñetas.
+6. Tocá **Agregar desvío**.
+
+> **Corrección ≠ acción correctiva.** Limpiar un derrame es una corrección: elimina lo que
+> encontraste. Reparar el pico que pierde es la acción correctiva: elimina la causa (ISO 9001,
+> 10.2). Si solo hiciste la corrección, dejá vacía la acción correctiva o proponé una.
 
 <img src="img/03-desvio.png" alt="Un desvío con sector, fotos, descripción y acción" width="300">
 
@@ -69,11 +77,11 @@ abrirla está todo.
 
 ## 4. Frases rápidas
 
-Debajo de la descripción y de la acción hay botones con frases. Tocar una **la agrega al
+Debajo de la descripción, la corrección y la acción hay botones con frases. Tocar una **la agrega al
 final** del texto (no lo reemplaza) para que completes con el dato concreto.
 
-- **Tus frases**: escribí una frase en el campo y tocá **⭐ Guardar como frase**. En la acción,
-  cada línea se guarda como una frase aparte. Para borrar alguna, **Quitar frases** y tocala.
+- **Tus frases**: escribí una frase en el campo y tocá **⭐ Guardar como frase**. En la corrección y
+  en la acción, cada línea se guarda como una frase aparte. Para borrar alguna, **Quitar frases** y tocala.
 - **Típicas del punto**: en el modo auditoría, al elegir un punto de la lista de verificación
   aparecen frases típicas de ese punto (ver [sección 7](#7-modo-auditoría-interna-iso-9001)).
 
@@ -93,8 +101,8 @@ Al terminar la recorrida, tocá **Generar PDF**. Se descarga un archivo
 
 - **Encabezado** en cada página con tu logo (o el nombre de la empresa).
 - **Portada** con el título, la fecha, tu nombre, el departamento y el objetivo del relevamiento.
-- **Un bloque por desvío**: descripción, fotos en dos columnas (enteras, sin recortar) y las
-  acciones correctivas en viñetas. Los desvíos van uno detrás del otro, sin empezar cada uno
+- **Un bloque por desvío**: descripción, fotos en dos columnas (enteras, sin recortar), la
+  corrección ("Corrección realizada" o "Corrección pendiente") y las acciones correctivas en viñetas. Los desvíos van uno detrás del otro, sin empezar cada uno
   en una página nueva.
 - **Pie** con la fecha, tu nombre y el número de página.
 
@@ -140,7 +148,7 @@ En el modo auditoría, cada desvío lleva además:
 
 - **Tipo de hallazgo**: No conformidad, Observación u Oportunidad de mejora.
 - **Punto de la lista** (opcional): muestra el **criterio de aceptación**, el **requisito de
-  ISO 9001:2015** y frases típicas para la descripción y la acción.
+  ISO 9001:2015** y frases típicas para la descripción, la corrección y la acción.
 
 Si guardás una **no conformidad con punto**, ese punto se marca **NC** solo en la lista del
 sector. Cada hallazgo recibe un número por tipo y fecha, por ejemplo **NC-261111-01** u
@@ -166,7 +174,7 @@ Con el modo activado, **Generar PDF** descarga `Auditoria_Interna_aaaa-mm-dd.pdf
 1. **Portada**: código y revisión, fecha y hora, auditor, objetivo, alcance (los sectores
    auditados), criterios y auditados.
 2. **Resultados por sector**: C, NC, N/A, NV, sin completar y % de cumplimiento, con el total.
-3. **Hallazgos**, cada uno con su número, tipo, punto, requisito, descripción, fotos y acción.
+3. **Hallazgos**, cada uno con su número, tipo, punto, requisito, descripción, fotos, corrección y acción.
 4. **Ejercicio de trazabilidad** (si lo incluiste).
 5. **Resumen por punto de la lista**: qué requisitos tuvieron hallazgos.
 6. **Conclusión y firmas** del auditor y del responsable de calidad.

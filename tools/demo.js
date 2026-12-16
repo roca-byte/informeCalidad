@@ -102,6 +102,8 @@ function paginaCon(pdf, texto) {
   await page.setInputFiles('#fotos', await fotosNuevas(page));
   await page.waitForSelector('#thumbs .th:nth-child(2)');
   await page.fill('#desc', Ejemplo.NUEVO.desc);
+  await page.check('input[name=corEst][value=hecha]');
+  await page.fill('#cor', Ejemplo.NUEVO.cor);
   await page.fill('#acc', Ejemplo.NUEVO.acc);
   await page.click('#fr-acc button.frase');   // agrega "Verificar en la próxima recorrida" en una línea nueva
   await foto(page, '03-desvio', form);
@@ -147,7 +149,9 @@ function paginaCon(pdf, texto) {
   await page.waitForSelector('#thumbs .th:nth-child(2)');
   await page.waitForTimeout(800);
   await tipear('#desc', 'Bolsas de azúcar sin rótulo en el pallet 4.', 35);
-  await tipear('#acc', 'Rotular las bolsas con producto y lote', 35);
+  await page.click('input[name=corEst][value=hecha]');
+  await tipear('#cor', 'Rótulo provisorio en las bolsas', 35);
+  await tipear('#acc', 'Rotular las bolsas al recibirlas', 35);
   await page.click('#fr-acc button.frase');
   await page.waitForTimeout(900);
   await page.click('#guardar');

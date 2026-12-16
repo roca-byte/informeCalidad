@@ -21,7 +21,7 @@ fotos sacadas en el momento, y al terminar tocás un botón y tenés el PDF.
 ## Qué podés hacer
 
 - **Cargar desvíos en el momento**: sector (te sugiere los que ya usaste), fotos de la cámara
-  o la galería, descripción y acciones correctivas.
+  o la galería, descripción, corrección (realizada o pendiente) y acciones correctivas.
 - **Frases rápidas**: botones con frases típicas y tus propias frases guardadas (⭐), para no
   escribir todo. También podés dictar con el micrófono del teclado.
 - **Fotos**: se achican solas para que el informe no pese, y podés reordenarlas o quitarlas.
