@@ -60,12 +60,21 @@ $('thumbs').addEventListener('click',e=>{
   drawThumbs();
 });
 
+/* Corrección (sobre lo encontrado) ≠ acción correctiva (sobre la causa, ISO 9001 10.2).
+   corEst: 'hecha' | 'pend' | '' (sin marcar). Los desvíos viejos no tienen cor ni corEst. */
+const COR_TIT={hecha:'Corrección realizada',pend:'Corrección pendiente','':'Corrección'};
+function getCorEst(){const r=document.querySelector('input[name="corEst"]:checked');return r?r.value:''}
+function setCorEst(v){document.querySelectorAll('input[name="corEst"]').forEach(r=>{r.checked=r.value===v;r.dataset.prev=r.checked?'1':''})}
+// Tocar de nuevo la opción marcada la desmarca (igual que las marcas de la lista de verificación)
+$('corEst').addEventListener('click',e=>{const r=e.target.closest('input[name="corEst"]');if(!r)return;
+  if(r.dataset.prev==='1'){r.checked=false}
+  document.querySelectorAll('input[name="corEst"]').forEach(x=>x.dataset.prev=x.checked?'1':'')});
 function resetForm(){
-  editIdx=null;fotos=[];Aud.rapido=false;['sector','desc','acc','pto'].forEach(k=>$(k).value='');$('tipo').value='NC';Aud.pintarForm();
+  editIdx=null;fotos=[];Aud.rapido=false;['sector','desc','cor','acc','pto'].forEach(k=>$(k).value='');setCorEst('');$('tipo').value='NC';Aud.pintarForm();
   $('ftitle').textContent='Nuevo desvío';$('guardar').textContent='Agregar desvío';$('cancelar').hidden=true;drawThumbs();
 }
 $('guardar').onclick=()=>{
-  const it={sector:$('sector').value.trim(),desc:$('desc').value.trim(),acc:$('acc').value.trim(),fotos:fotos.slice()};
+  const it={sector:$('sector').value.trim(),desc:$('desc').value.trim(),cor:$('cor').value.trim(),corEst:getCorEst(),acc:$('acc').value.trim(),fotos:fotos.slice()};
   // Al editar sin cambiar de punto se conserva la copia original del punto
   const viejo=editIdx!==null?items[editIdx]:{},prev=viejo.pto,p=Aud.puntos[$('pto').value];
   if(prev&&String(prev.n)===$('pto').value)it.pto=prev;
@@ -87,12 +96,12 @@ function render(){
   $('sectores').innerHTML=[...new Set([...Aud.sectoresConfig(),...Aud.sectoresAuditados(),...items.map(i=>i.sector)].filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
   $('lista').innerHTML=items.map((it,i)=>`<div class="card it"><h3>${it.tipo?`${ids[i]} · ${TIPOS[it.tipo]}`:`Desvío N.° ${i+1}`} - ${esc(it.sector||'Sin sector')}</h3>
   <div class="thumbs">${it.fotos.map(f=>`<div class="th"><img src="${esc(f.d)}" alt=""></div>`).join('')}</div>
-  ${it.pto?`<p><b>Punto N° ${esc(it.pto.n)}: ${esc(it.pto.p)}</b> · ISO ${esc(it.pto.r)}</p>`:''}<p>${esc(it.desc)}</p><p><b>Acción:</b> ${esc(it.acc)}</p>
+  ${it.pto?`<p><b>Punto N° ${esc(it.pto.n)}: ${esc(it.pto.p)}</b> · ISO ${esc(it.pto.r)}</p>`:''}<p>${esc(it.desc)}</p>${it.cor?`<p><b>${COR_TIT[it.corEst||'']}:</b> ${esc(it.cor)}</p>`:''}${it.acc?`<p><b>Acción correctiva:</b> ${esc(it.acc)}</p>`:''}
   <div class="row"><button data-a="e" data-i="${i}">Editar</button><button data-a="u" data-i="${i}">↑</button><button data-a="d" data-i="${i}">↓</button><button class="danger" data-a="b" data-i="${i}">Borrar</button></div></div>`).join('');
 }
 $('lista').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
-  if(a==='e'){const it=items[i];editIdx=i;fotos=it.fotos.slice();Aud.rapido=false;$('sector').value=it.sector;$('desc').value=it.desc;$('acc').value=it.acc;
+  if(a==='e'){const it=items[i];editIdx=i;fotos=it.fotos.slice();Aud.rapido=false;$('sector').value=it.sector;$('desc').value=it.desc;$('cor').value=it.cor||'';setCorEst(it.corEst||'');$('acc').value=it.acc||'';
     // Si el desvío tenía punto y el modo auditoría está apagado, se muestra igual para no perderlo
     Aud.pintarForm(!!(it.pto||it.tipo));$('pto').value=it.pto?it.pto.n:'';$('tipo').value=it.tipo||'NC';Aud.pintarGuia();
     $('ftitle').textContent='Editando desvío N.° '+(i+1);$('guardar').textContent='Guardar cambios';$('cancelar').hidden=false;drawThumbs();scrollTo({top:0,behavior:'smooth'});return}
@@ -216,6 +225,7 @@ $('pdf').onclick=async()=>{
     else if(it.tipo)y+=3;
     if(it.desc){lines('Descripción:',10.5,'italic');lines(it.desc,10.5,'normal');y+=3}
     photoGrid(it.fotos);
+    if(it.cor){lines(COR_TIT[it.corEst||'']+':',10.5,'bold');y+=1;bulletList(it.cor);y+=3}
     if(it.acc){lines('Acción Correctiva Propuesta:',10.5,'bold');y+=1;bulletList(it.acc);y+=3}
     y+=4;
   });
@@ -347,6 +357,7 @@ $('importar').addEventListener('change',e=>{
 function desvioValido(o){
   return !!(o&&typeof o==='object'&&o.formato==='desvio-informeCalidad'&&o.version===1
     &&typeof o.sector==='string'&&typeof o.desc==='string'&&typeof o.acc==='string'
+    &&(o.cor===undefined||typeof o.cor==='string')&&(o.corEst===undefined||Object.hasOwn(COR_TIT,o.corEst))
     &&Array.isArray(o.fotos)&&o.fotos.every(f=>f&&typeof f.d==='string'&&/^data:image\/(jpeg|png);base64,/.test(f.d)
       &&Number.isFinite(f.w)&&f.w>0&&Number.isFinite(f.h)&&f.h>0))
 }
@@ -356,7 +367,7 @@ $('agregarDesvio').addEventListener('change',e=>{
   r.onload=()=>{
     let d;try{d=JSON.parse(r.result)}catch(err){msg('Ese archivo no es un desvío válido.');return}
     if(!desvioValido(d)){msg('Ese archivo no es un desvío válido.');return}
-    items.push({sector:d.sector,desc:d.desc,acc:d.acc,fotos:d.fotos});
+    items.push({sector:d.sector,desc:d.desc,cor:d.cor||'',corEst:d.corEst||'',acc:d.acc,fotos:d.fotos});
     persist();render();msg('Desvío agregado.');
   };
   r.readAsText(f);
@@ -364,4 +375,4 @@ $('agregarDesvio').addEventListener('change',e=>{
 
 render();
 
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=16'));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=17'));

@@ -117,16 +117,19 @@ function diario() {
     items: [
       { sector: 'Depósito PT', fotos: ['pasillo', 'pallet'],
         desc: 'Pasillo obstruido con pallets en la calle 3 del depósito de producto terminado. Dos pallets de Aceite girasol 1,5 L (lote L-0436) quedaron sobre la senda demarcada y no dejan pasar al autoelevador.',
-        acc: 'Despejar el pasillo y ubicar los pallets en su lugar\nDemarcar en el piso las zonas de pasillo y de estiba' },
+        cor: 'Despeje del pasillo y ubicación de los pallets en su lugar', corEst: 'hecha',
+        acc: 'Demarcar en el piso las zonas de pasillo y de estiba' },
       { sector: 'Envasado', fotos: ['derrame', 'goteo'],
         desc: 'Se observa derrame de producto en el piso debajo de la llenadora de la línea 2. La pérdida viene del pico 3 y el derrame no estaba señalizado.',
-        acc: 'Contener y limpiar el derrame\nRevisar y reparar el origen de la pérdida' },
+        cor: 'Contención y limpieza del derrame', corEst: 'hecha',
+        acc: 'Revisar y reparar el origen de la pérdida' },
       { sector: 'Formulación', fotos: ['residuos'],
         desc: 'Recipiente de residuos sin tapa y sin identificar al lado de los de reciclables.',
-        acc: 'Identificar el recipiente y mantenerlo tapado' }
+        cor: 'Cierre del recipiente\nIdentificación del recipiente con producto y lote', corEst: 'pend',
+        acc: 'Recordar al personal cerrar e identificar los recipientes después de cada uso' }
     ],
     // Frases propias que la usuaria ya guardó con ⭐ (las típicas salen de checklist.js)
-    frases: { desc: ['Se avisó al supervisor del sector en el momento.'], acc: ['Verificar en la próxima recorrida'] }
+    frases: { desc: ['Se avisó al supervisor del sector en el momento.'], cor: [], acc: ['Verificar en la próxima recorrida'] }
   };
 }
 
@@ -134,7 +137,8 @@ function diario() {
 const NUEVO = {
   sector: 'Depósito MP', fotos: ['bolsas', 'bolsa'],
   desc: 'Bolsas de azúcar sin rótulo de identificación en el pallet 4 del depósito de materias primas.',
-  acc: 'Rotular las bolsas con producto, lote y fecha de ingreso'
+  cor: 'Rótulo provisorio en las bolsas con producto y lote',
+  acc: 'Rotular las bolsas con producto, lote y fecha de ingreso al recibirlas'
 };
 
 /* ---------- Escenario 2: auditoría interna ya avanzada ---------- */
@@ -162,16 +166,20 @@ function auditoria() {
     items: [
       { tipo: 'NC', pto: 5, sector: 'Envasado', fotos: ['derrame', 'goteo'],
         desc: 'Se observa derrame de producto en el piso debajo de la llenadora de la línea 2. La pérdida viene del pico 3.',
-        acc: 'Contener y limpiar el derrame\nRevisar y reparar el origen de la pérdida' },
+        cor: 'Contención y limpieza del derrame', corEst: 'hecha',
+        acc: 'Revisar y reparar el origen de la pérdida' },
       { tipo: 'NC', pto: 6, sector: 'Envasado', fotos: [],
         desc: 'Derrame no informado al supervisor: el operario no lo había reportado al inicio del turno.',
+        cor: 'Aviso al supervisor del sector', corEst: 'hecha',
         acc: 'Recordar al personal que todo derrame se informa en el momento' },
       { tipo: 'NC', pto: 3, sector: 'Depósito PT', fotos: ['pasillo'],
         desc: 'Pasillo obstruido con pallets en la calle 3 (lote L-0436).',
-        acc: 'Despejar el pasillo y ubicar los pallets en su lugar\nDemarcar en el piso las zonas de pasillo y de estiba' },
+        cor: 'Despeje del pasillo y ubicación de los pallets en su lugar', corEst: 'hecha',
+        acc: 'Demarcar en el piso las zonas de pasillo y de estiba' },
       { tipo: 'OBS', pto: 12, sector: 'Formulación', fotos: ['residuos'],
         desc: 'Un recipiente de residuos sin tapa y sin identificar. Los demás están en condiciones.',
-        acc: 'Identificar el recipiente y mantenerlo tapado' },
+        cor: 'Cierre del recipiente\nIdentificación del recipiente con producto y lote', corEst: 'pend',
+        acc: 'Recordar al personal cerrar e identificar los recipientes después de cada uso' },
       { tipo: 'OM', sector: 'Depósito PT', fotos: [],
         desc: 'No hay un lugar demarcado para las devoluciones de clientes: se apoyan donde haya espacio.',
         acc: 'Demarcar una zona de devoluciones cerca del muelle' }
@@ -197,7 +205,7 @@ async function cargarEnPagina(d) {
   if (d.logo) cfg.logo = { d: await dibujar(d.logo, 600, 180, 'image/png'), w: 600, h: 180 };
   const items = [];
   for (const it of d.items) {
-    const nuevo = { sector: it.sector, desc: it.desc, acc: it.acc, fotos: [] };
+    const nuevo = { sector: it.sector, desc: it.desc, cor: it.cor || '', corEst: it.corEst || '', acc: it.acc, fotos: [] };
     for (const k of it.fotos) nuevo.fotos.push(await foto(k));
     if (it.tipo) nuevo.tipo = it.tipo;
     if (it.pto) { const p = CHECKLIST.flatMap(g => g.items).find(x => x.n === it.pto); nuevo.pto = { n: p.n, p: p.p, c: p.c, r: p.r }; }
@@ -206,7 +214,7 @@ async function cargarEnPagina(d) {
   localStorage.setItem('informe_config', JSON.stringify(cfg));
   localStorage.setItem('informe_planta_v1', JSON.stringify(items));
   localStorage.setItem('informe_nombre', d.nombre);
-  localStorage.setItem('informe_frases', JSON.stringify(d.frases || { desc: [], acc: [] }));
+  localStorage.setItem('informe_frases', JSON.stringify(d.frases || { desc: [], cor: [], acc: [] }));
   if (d.aud) {
     const puntos = CHECKLIST.flatMap(g => g.items.filter(x => !x.ej)), matriz = {};
     Object.entries(d.aud.marcas).forEach(([s, m]) => {

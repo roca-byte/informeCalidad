@@ -68,7 +68,14 @@
 <textarea id="desc" rows="4" placeholder="Qué se ve, dónde y qué no se cumple"></textarea>
 <div class="frases" id="fr-desc"></div>
 <div class="row"><button type="button" class="ghost" id="frGuardar-desc">⭐ Guardar como frase</button><button type="button" class="ghost" id="frAdmin-desc" hidden>Quitar frases</button></div>
+<label for="cor">Corrección</label>
+<p class="hint" style="margin:2px 0 6px">Qué se hizo (o hay que hacer) con lo encontrado: limpiar, separar, identificar, retirar.</p>
+<div class="row" id="corEst" style="margin-top:0"><label class="chk" style="margin:0"><input type="radio" name="corEst" value="hecha"> Realizada</label><label class="chk" style="margin:0"><input type="radio" name="corEst" value="pend"> Pendiente</label></div>
+<textarea id="cor" rows="2" placeholder="Una corrección por línea (Enter entre cada una)"></textarea>
+<div class="frases" id="fr-cor"></div>
+<div class="row"><button type="button" class="ghost" id="frGuardar-cor">⭐ Guardar como frase</button><button type="button" class="ghost" id="frAdmin-cor" hidden>Quitar frases</button></div>
 <label for="acc">Acción correctiva propuesta</label>
+<p class="hint" style="margin:2px 0 6px">Sobre la causa, para que no se repita: capacitar, demarcar, cambiar un control.</p>
 <textarea id="acc" rows="3" placeholder="1 o 2 acciones, una por línea (Enter entre cada una)"></textarea>
 <div class="frases" id="fr-acc"></div>
 <div class="row"><button type="button" class="ghost" id="frGuardar-acc">⭐ Guardar como frase</button><button type="button" class="ghost" id="frAdmin-acc" hidden>Quitar frases</button></div>
